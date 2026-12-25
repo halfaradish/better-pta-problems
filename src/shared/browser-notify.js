@@ -21,7 +21,7 @@ const DAY_MS = 86400000;
 
 // 通知与「打开」的目标地址（与邮件里的链接同形）
 export const LIST_URL = 'https://pintia.cn/problem-sets';
-export const setOverviewUrl = id => `https://pintia.cn/problem-sets/${id}/overview`;
+export const setOverviewUrl = id => `https://pintia.cn/problem-sets/${id}/exam`;
 
 // 去重键：题目集 + 档位；与后端 sent_log 的主键同构
 export const notifiedKey = (setId, offsetMin) => `${setId}|${offsetMin}`;

@@ -33,6 +33,12 @@ export function isFirefox() {
   }
 }
 
+// Firefox for Android：桌面 Firefox 的 UA 不含 Android；内容脚本与弹窗都能同步读到。
+// 只用于界面提示/尺寸兜底，不用于权限判断——权限仍走 permissions API。
+export function isAndroid() {
+  try { return /Android/i.test(globalThis.navigator?.userAgent || ''); } catch (_) { return false; }
+}
+
 /* runtime.sendMessage 的跨浏览器包装。
  * - Firefox / Chrome MV3：直接返回 Promise；
  * - 万一宿主只有回调式实现（老版本或测试假对象），返回已解决的 Promise，

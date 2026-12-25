@@ -8,6 +8,9 @@
         "required": ["none"],
         "optional": ["websiteContent", "authenticationInfo", "personallyIdentifyingInfo"]
       }
+    },
+    "gecko_android": {
+      "strict_min_version": "142.0"
     }
   }
 }

@@ -114,7 +114,8 @@ const CSS = `
 
 /* ---------- 面板 ---------- */
 .panel { position: absolute; right: 0; bottom: 56px; width: 324px; max-width: calc(100vw - 24px);
-  max-height: calc(100vh - 90px); display: flex; flex-direction: column;
+  /* 100vh 在移动端包含浏览器工具栏；dvh 才是可见视口。旧宿主不认 dvh 时保留 vh 兜底 */
+  max-height: calc(100vh - 90px); max-height: calc(100dvh - 90px); display: flex; flex-direction: column;
   background: var(--bg); color: var(--text); border: 1px solid var(--hairline); border-radius: 8px; overflow: hidden;
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, .1), 0 8px 10px -6px rgba(0, 0, 0, .1); /* PTA 浮层（toast / 下拉菜单）的投影 */
   transform-origin: 100% 100%; animation: aa-pop .18s ease; }

@@ -10,7 +10,7 @@
 - **自动答题**（实验，v0.9，默认关）——用你自己的 LLM 账号作答判断 / 单选 / 填空 / 编程题 / 函数题（编码题批量并行：一次收题 → 并发请求模型 → 逐题真实提交；v0.12.1 起题干/选项含图题（含纯图片编程题）支持视觉模型识别；v0.12.2 起可只重做判分错误的编码题，已通过的题不再消耗 token；v0.12.3 起流式生成只要还在出字就不再按 300s 总上限中断；v0.12.4 面板改版：单页行式布局 + 高级设置抽屉，说明文字改为悬停提示，「含图题」默认开启）；
 - 另有「新标签页打开题目集」（默认开）等小开关。
 
-当前版本 **v0.12.4**：**自动答题面板改版**——拆掉「答题配置 / 模型配置」两页签改为单页行式布局，版面按「模型配置 / 答题配置」两组分界，语言 / 并发收进「高级设置」抽屉（收起态常显当前值），面板上不再有整段灰字说明（字段解释改为悬停提示与运行日志，页脚只留一行提交即评测警示），「含图题」默认开启（默认服务 DeepSeek 的默认模型是视觉模型，粘上 Key 即可开跑），运行中配置控件锁定。v0.12.3 的**流式生成不按 300s 总上限误杀**、「已答题处理」三态、题干图片识别、批量并行等详见逐版本历史[《路线图》](./docs/路线图.md)，文档索引见文末。
+当前版本 **v0.12.5**：**适配 PTA 2026-12 列表页改版 + Firefox for Android 142+ 支持**——题目集卡片改直达 `/exam` 链接、关闭时间新文案（`开放 … 关闭 …`）与相对倒计时（`（…后）`）识别、旧 `/overview` 继续兼容（修复改版后筛选条/徽章/进度整套静默失效）；Firefox for Android 142+ 可装（manifest 最低版本、弹窗整页布局与移动端提示，自动答题为实验支持）；Chromium 弹窗恢复固定 360px 宽度（不再被百分比 `max-width` 压成竖条）。v0.12.4 的**自动答题面板改版**、v0.12.3 的**流式生成不按 300s 总上限误杀**、题干图片识别、批量并行等详见逐版本历史[《路线图》](./docs/路线图.md)，文档索引见文末。
 
 商店发布：已支持 Chrome / Edge / Firefox 三份 manifest 与 `--target` 多目标构建，商店 zip、Firefox `web-ext lint`、manifest 校验都进了 CI；提交步骤见[《商店上架》](./docs/商店上架.md)，数据口径见[《隐私政策》](./docs/隐私政策.md)。
 
@@ -56,7 +56,7 @@ better-pta-problems/
 
 **普通用户**：到 [Releases](https://github.com/halfaradish/better-pta-problems/releases) 下载最新的 `better-pta-problems-v*.zip`，解压到一个固定位置，双击里面的 `安装教程.html` 跟着做即可。压缩包解压后是一个目录，里面是扩展本体 `extension/` 与《安装教程》——在 `chrome://extensions`（Edge 为 `edge://extensions`）打开开发者模式，点「加载已解压的扩展程序」，**选解压目录里的 `extension` 子文件夹**。升级时把新包里的 `extension` 覆盖到同一位置、回扩展页在卡片上点「刷新」（↻），设置不会丢。完整说明见[《安装教程》](./docs/安装教程.md)（同一份正文打包时渲染成压缩包里的 `安装教程.html`）。
 
-**从商店安装**（Chrome Web Store / Edge Add-ons / Firefox AMO）：上架后可直接在商店搜索“更好的题目集”。商店版与 sideload 版的扩展 ID 不同，`chrome.storage` 不会自动迁移——从旧版升级前先在弹窗「配置导入导出」里导出，装好商店版再导入。提交与上架进度见[《商店上架》](./docs/商店上架.md)。
+**从商店安装**（Chrome Web Store / Edge Add-ons / Firefox AMO）：上架后可直接在商店搜索“更好的题目集”。Firefox 桌面需 140+，**Firefox for Android 需 142+**；Android 上从浏览器菜单 →「扩展」打开弹窗，列表增强、进度与提醒可用，自动答题为实验支持。商店版与 sideload 版的扩展 ID 不同，`chrome.storage` 不会自动迁移——从旧版升级前先在弹窗「配置导入导出」里导出，装好商店版再导入。提交与上架进度见[《商店上架》](./docs/商店上架.md)。
 
 **从仓库源码**（开发者）：`chrome://extensions` → 开发者模式 →「加载已解压的扩展程序」→ 选仓库里的 `extension/` 目录（构建产物已随仓库提交，克隆后无需先构建）。
 
@@ -78,7 +78,7 @@ npm run validate:manifests             # 三份 manifest 的公共字段 + Chrom
 npm run lint:firefox                   # web-ext lint（AMO 上传前置检查）
 npm run package:store -- --target all  # dist/store/ 三个商店 zip（根目录 manifest）
 npm run package                        # GitHub Release 用的 extension/ + 安装教程 zip
-npm test                               # 172 例单测（含三份 manifest 契约与 ext() 跨浏览器口）
+npm test                               # 174 例单测（含三份 manifest 契约、ext() 跨浏览器口与 Android UA 判定）
 ```
 
 - 改代码改 `src/` 下的文件；`extension/` 里的 `content/core.js`、`background.js`、`popup/popup.js` 是产物（首行有「构建产物」标记），不要直接编辑。
@@ -86,7 +86,7 @@ npm test                               # 172 例单测（含三份 manifest 契�
 - 跨浏览器 API 统一走 `src/shared/ext.js` 的 `ext()`：Chrome/Edge 用 `chrome.*`，Firefox 用 `browser.*`；不要在业务代码里直接写 `chrome.`。
 - 发行包由 [tools/package.mjs](./tools/package.mjs) 组装；商店包由 [tools/package-store.mjs](./tools/package-store.mjs) 组装（zip 根目录直接是 `manifest.json`，不带父目录与安装教程）。
 - CI（[check.yml](./.github/workflows/check.yml)）在每次推送/PR 跑单测、`build --target all`、产物漂移守卫、三份 manifest 校验、Firefox `web-ext lint`、GitHub 发行包与三个商店包的打包冒烟。
-- Firefox 构建要求 Firefox 140+（`data_collection_permissions` 与运行时同意 API），使用 `background.scripts` 事件页；Chrome/Edge 使用 `background.service_worker`。
+- Firefox 构建要求桌面 140+、Android 142+（`data_collection_permissions` 与运行时同意 API），使用 `background.scripts` 事件页；Chrome/Edge 使用 `background.service_worker`。
 - 发版（维护者）见[《发版流程》](./docs/发版流程.md)；商店提交见[《商店上架》](./docs/商店上架.md)。
 
 ## 已知限制
@@ -100,7 +100,7 @@ npm test                               # 172 例单测（含三份 manifest 契�
 - **暗色模式**：设置弹窗跟随系统（暗色取 PTA `.dark` 的实际取值）；注入的列表页 UI 与悬浮答题面板跟随 **PTA 自己的主题开关**（实测它的 `dark` 类挂在 `<body>` 上，所以是页面主题说了算，不是系统）。
 - **提醒的同步时机**：打开 PTA 任意页面约 2 秒后自动上报一次；「进行中」页的聚合刷新可在会话中途捕获教师改期；配置变更即时推送。两个通道各自独立开关（v0.7.1 起不再依赖「启用增强」，关掉页面增强也能收提醒）。
 - **浏览器通知只在浏览器运行时才会响**（v0.10）：完全退出期间不弹，重新打开浏览器后会补判一轮（只要还没到截止时间，错过的档位会补上）；系统通知被关（专注助手等）时也不会弹，弹窗入口行会红字提示「系统通知已关」。要覆盖关机时段请用邮件通道。
-- **Firefox 140+**：启动 Firefox 构建要求 140 或更高（数据收集声明与运行时同意 API）。Firefox 的通知不支持按钮，提醒只能点通知正文打开；host 权限可被用户撤销，开启自动答题/邮件提醒时弹窗会补请权限与数据收集同意。
+- **Firefox 140+ / Android 142+**：桌面 Firefox 要求 140 或更高；Firefox for Android 要求 142+（`data_collection_permissions` 与运行时同意 API 自 142 起支持）。Android 上列表分组、答题进度、浏览器通知与邮件提醒可用；自动答题依赖题目页的桌面结构（侧栏题型锚点、编程编辑器），移动端为实验支持，收集不到题型/编辑器时请改用桌面版。Firefox 的通知不支持按钮，提醒只能点通知正文打开；host 权限可被用户撤销，开启自动答题/邮件提醒时弹窗会补请权限与数据收集同意。Android 的 `storage.sync` 不与 Mozilla 账号同步，设置只在本机。
 - **商店版与 sideload 版扩展 ID 不同**：`chrome.storage` 不随安装方式迁移；换渠道前先用「配置导入导出」备份。
 
 ## 文档

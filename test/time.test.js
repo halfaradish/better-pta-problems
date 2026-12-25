@@ -16,6 +16,26 @@ test('parseCloseTime：带日期与当天两种写法', () => {
   assert.equal(today.getMinutes(), 22);
 });
 
+test('parseCloseTime：PTA 2026-12 改版后的「关闭 23:59 / 关闭 12-20 23:59 / 关闭 2027-03-01 23:59」', () => {
+  const today = parseCloseTime('开放 12-15 19:40 关闭 23:59 （23时13分后）');
+  const now = new Date();
+  assert.equal(today.getFullYear(), now.getFullYear());
+  assert.equal(today.getMonth(), now.getMonth());
+  assert.equal(today.getDate(), now.getDate());
+  assert.equal(today.getHours(), 23);
+  assert.equal(today.getMinutes(), 59);
+
+  const md = parseCloseTime('开放 12-15 19:30 关闭 12-20 23:59 （1天23时后）');
+  assert.equal(md.getFullYear(), now.getFullYear());
+  assert.equal(md.getMonth(), 11);
+  assert.equal(md.getDate(), 20);
+  assert.equal(md.getHours(), 23);
+  assert.equal(md.getMinutes(), 59);
+
+  const ymd = parseCloseTime('开放 12-15 18:00 关闭 2027-03-01 23:59 （72天23时后）');
+  assert.equal(fmtCloseLocal(ymd), '2027-03-01 23:59');
+});
+
 test('parseCloseTime：没有时间信息时返回 null', () => {
   assert.equal(parseCloseTime(''), null);
   assert.equal(parseCloseTime('距离关闭还有 2 天'), null);

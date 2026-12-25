@@ -53,6 +53,9 @@ test('Firefox 用事件页 background.scripts，且带 gecko id / 最低版本 /
   for (const category of ['websiteContent', 'authenticationInfo', 'personallyIdentifyingInfo']) {
     assert.ok(gecko.data_collection_permissions.optional.includes(category), `缺少可选类别 ${category}`);
   }
+  // Android 142+ 才支持 data_collection_permissions 与运行时同意。
+  const android = firefox.browser_specific_settings.gecko_android;
+  assert.ok(Number.parseFloat(android.strict_min_version) >= 142);
 });
 
 test('manifestJson 是可回读的 2 空格 JSON 且以换行结尾', () => {

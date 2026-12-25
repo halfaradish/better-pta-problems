@@ -80,6 +80,11 @@ for (const target of TARGETS) {
         fail(target.name, `data_collection_permissions.optional 缺少 ${category}`);
       }
     }
+    // Firefox for Android 142+ 才支持 data_collection_permissions；低于此版本会安装失败/无同意界面。
+    const androidMin = Number.parseFloat(manifest.browser_specific_settings?.gecko_android?.strict_min_version);
+    if (!Number.isFinite(androidMin) || androidMin < 142) {
+      fail(target.name, 'gecko_android.strict_min_version 必须 >= 142.0（Android 数据收集声明支持）');
+    }
   }
 
   // 引用的文件必须真的存在（商店会在上传时校验，提前在 CI 拦住）

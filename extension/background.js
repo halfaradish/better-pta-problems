@@ -235,7 +235,7 @@
   var PRUNE_SET_MS = 7 * 864e5;
   var DAY_MS = 864e5;
   var LIST_URL = "https://pintia.cn/problem-sets";
-  var setOverviewUrl = (id) => `https://pintia.cn/problem-sets/${id}/overview`;
+  var setOverviewUrl = (id) => `https://pintia.cn/problem-sets/${id}/exam`;
   var notifiedKey = (setId, offsetMin) => `${setId}|${offsetMin}`;
   function normalizeState(raw) {
     const s = raw && typeof raw === "object" ? raw : {};

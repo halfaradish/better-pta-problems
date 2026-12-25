@@ -56,7 +56,7 @@ function pillHtml([label, tone]) {
 
 function buildApiCard(ai) {
   const a = document.createElement('a');
-  a.href = `/problem-sets/${ai.id}/overview`;
+  a.href = `/problem-sets/${ai.id}/exam`;
   a.className = 'flex py-3 px-4 items-center space-x-2 rounded-lg bg-bg-base shadow-sm hover:shadow-md transition-shadow hover:no-underline';
   a.innerHTML = `
       <svg aria-hidden="true" viewBox="0 0 24 24" style="width:34px;height:34px;color:#adb5bd;flex:none"><rect x="2" y="4" width="20" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 21h8M12 17v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>

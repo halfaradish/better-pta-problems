@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>更好的题目集</title>
   <style>
@@ -52,11 +53,19 @@
     * { box-sizing: border-box; }
     [hidden] { display: none !important; } /* 头部两块靠 hidden 切换，别被上面的 display:flex 盖过 */
     body {
+      /* 桌面弹窗宽度必须固定 360px：Chromium 弹窗按内容量宽，首帧视口为 0 时
+         max-width: 100% 会把宽度压成 min-content（整块缩成一条竖线），别在 body 上
+         常驻百分比上限。Firefox Android 的整页/抽屉视图由 popup.js 加 .is-android 放开；
+         短屏时 body 自己滚动，不让内容把底部按钮顶出视口。 */
       width: 360px; margin: 0;
       background: var(--bg-site); color: var(--text-normal);
       font: 15px/20px Harmony, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
         "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
       -webkit-font-smoothing: antialiased;
+    }
+    body.is-android {
+      width: 100%; max-width: 360px; margin: 0 auto;
+      max-height: 100vh; max-height: 100dvh; overflow-x: hidden; overflow-y: auto;
     }
     :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
     input:focus-visible, textarea:focus-visible { outline: none; } /* PTA 输入框用边框 + 环表达聚焦 */
@@ -121,12 +130,12 @@
     }
     .row + .row, .block + .block { border-top: 1px solid var(--border-all); }
     .row:hover { background: var(--bg-light); }
-    .row-leading { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+    .row-leading { display: flex; align-items: baseline; gap: 6px; min-width: 0; flex: 1 1 auto; }
     .row-title {
       font-size: 15px; line-height: 20px; color: var(--text-normal); white-space: nowrap;
       transition: color var(--trs-fast) var(--ease);
     }
-    .row-hint { font-size: 13px; line-height: 16px; color: var(--text-lightest); }
+    .row-hint { font-size: 13px; line-height: 16px; color: var(--text-lightest); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     .row-hint.warn { color: var(--color-danger); } /* 行内警告（如系统通知被关） */
     .row-trailing { display: flex; align-items: center; gap: 6px; min-width: 0; }
     .row-value {
@@ -222,8 +231,12 @@
     /* ---------- 页脚：仓库链接与「恢复默认」同为文字链接 ---------- */
     .foot {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      flex-wrap: wrap; row-gap: 4px;
       margin: 8px 12px 0;
     }
+    .foot .link:first-child { flex: 1 1 auto; min-width: 0; }
+    .foot .link:first-child span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .foot #reset { flex: none; }
     .link {
       display: inline-flex; align-items: center; gap: 6px; min-width: 0; padding: 0;
       border: 0; background: none; cursor: pointer; font: inherit;
@@ -245,7 +258,7 @@
     <div class="head-id" id="headMain">
       <img src="../icons/icon48.png" alt="" width="30" height="30">
       <div class="head-text">
-        <div class="head-title">更好的题目集 <span class="ver" id="version">v0.12.4</span></div>
+        <div class="head-title">更好的题目集 <span class="ver" id="version">v0.12.5</span></div>
         <div class="head-sub">PTA 题目集列表增强</div>
       </div>
     </div>

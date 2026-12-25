@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  FIREFOX_DATA, ext, hasDataConsent, hasDataConsentViaBackground, hasHostPermissions, isFirefox,
+  FIREFOX_DATA, ext, hasDataConsent, hasDataConsentViaBackground, hasHostPermissions, isAndroid, isFirefox,
   requestDataConsent, sendMessage,
 } from '../src/shared/ext.js';
 
@@ -35,6 +35,24 @@ test('ext()：优先 Firefox 的 browser，其次 chrome，都没有返回 null'
   assert.equal(isFirefox(), true);
   globalThis.browser = { runtime: { getManifest: () => ({ manifest_version: 3 }) } };
   assert.equal(isFirefox(), false, 'Chrome 148+ 的原生 browser 命名空间不应被误判');
+});
+
+test('isAndroid()：按 UA 判定，桌面/Node 环境为 false', t => {
+  const saved = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  t.after(() => {
+    if (saved) Object.defineProperty(globalThis, 'navigator', saved);
+    else delete globalThis.navigator;
+  });
+  Object.defineProperty(globalThis, 'navigator', {
+    value: { userAgent: 'Mozilla/5.0 (Android 14; Mobile; rv:142.0) Gecko/142.0 Firefox/142.0' },
+    configurable: true,
+  });
+  assert.equal(isAndroid(), true);
+  Object.defineProperty(globalThis, 'navigator', {
+    value: { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Gecko/20100101 Firefox/142.0' },
+    configurable: true,
+  });
+  assert.equal(isAndroid(), false);
 });
 
 test('sendMessage()：Promise 型宿主直接透传；无宿主时安全地解析为 undefined', async t => {

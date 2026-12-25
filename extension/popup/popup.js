@@ -17,6 +17,13 @@
       return false;
     }
   }
+  function isAndroid() {
+    try {
+      return /Android/i.test(globalThis.navigator?.userAgent || "");
+    } catch (_) {
+      return false;
+    }
+  }
   function sendMessage(msg) {
     const api = ext();
     if (!api?.runtime?.sendMessage) return Promise.resolve(void 0);
@@ -228,6 +235,7 @@
 
   // src/popup/index.js
   var $ = (id) => document.getElementById(id);
+  if (isAndroid()) document.body.classList.add("is-android");
   var stored = { ...DEFAULTS };
   var hasChrome = HAS_CHROME_STORAGE;
   var PAGE_TITLES = {
@@ -322,6 +330,12 @@
     checkNotifyPermission();
     renderEntrySummaries();
     $("autoAnswer").checked = !!stored.autoAnswer;
+    if (isAndroid()) {
+      const row = $("autoAnswer")?.closest(".row");
+      const hint = row?.querySelector(".row-hint");
+      if (hint) hint.textContent = "\u5B9E\u9A8C \xB7 \u79FB\u52A8\u7AEF\u652F\u6301\u6709\u9650";
+      if (row) row.title = "\u81EA\u52A8\u7B54\u9898\u4F9D\u8D56\u9898\u76EE\u9875\u7684\u684C\u9762\u7ED3\u6784\uFF1B\u79FB\u52A8\u7AEF\u53EF\u5C1D\u8BD5\uFF0C\u82E5\u6536\u96C6\u4E0D\u5230\u9898\u578B\u6216\u7F16\u8F91\u5668\u8BF7\u6539\u7528\u684C\u9762\u7248\u3002\u5217\u8868\u589E\u5F3A\u4E0E\u63D0\u9192\u4E0D\u53D7\u5F71\u54CD\u3002";
+    }
   }
   function collect() {
     return {

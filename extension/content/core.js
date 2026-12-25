@@ -182,7 +182,7 @@
 
   // src/shared/paths.js
   var LIST_PATH_RE = /^\/problem-sets(?:\/(active|all|finished|mine))?\/?$/;
-  var SET_HREF_RE = /^\/problem-sets\/(\d+)\/overview$/;
+  var SET_HREF_RE = /^\/problem-sets\/(\d+)\/(?:overview|exam)$/;
   var API_URL_RE = /pintia\.cn\/api\/problem-sets(\?|$)/;
   var ACTIVE_PATH_RE = /^\/problem-sets\/active\/?$/;
 
@@ -2600,7 +2600,8 @@ ${failDetails(s.failed)}`;
 
 /* ---------- \u9762\u677F ---------- */
 .panel { position: absolute; right: 0; bottom: 56px; width: 324px; max-width: calc(100vw - 24px);
-  max-height: calc(100vh - 90px); display: flex; flex-direction: column;
+  /* 100vh \u5728\u79FB\u52A8\u7AEF\u5305\u542B\u6D4F\u89C8\u5668\u5DE5\u5177\u680F\uFF1Bdvh \u624D\u662F\u53EF\u89C1\u89C6\u53E3\u3002\u65E7\u5BBF\u4E3B\u4E0D\u8BA4 dvh \u65F6\u4FDD\u7559 vh \u515C\u5E95 */
+  max-height: calc(100vh - 90px); max-height: calc(100dvh - 90px); display: flex; flex-direction: column;
   background: var(--bg); color: var(--text); border: 1px solid var(--hairline); border-radius: 8px; overflow: hidden;
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, .1), 0 8px 10px -6px rgba(0, 0, 0, .1); /* PTA \u6D6E\u5C42\uFF08toast / \u4E0B\u62C9\u83DC\u5355\uFF09\u7684\u6295\u5F71 */
   transform-origin: 100% 100%; animation: aa-pop .18s ease; }
@@ -3535,11 +3536,13 @@ input:disabled, button:disabled { opacity: .6; cursor: not-allowed; } /* PTA \u7
     return String(n).padStart(2, "0");
   }
   function parseCloseTime(text) {
-    const m = /关闭时间[:：]\s*(?:(\d{4})-(\d{1,2})-(\d{1,2}))?\s*(?:(\d{1,2}):(\d{2}))?/.exec(text || "");
-    if (!m || !m[1] && !m[4]) return null;
-    if (m[1]) return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0));
+    const m = /关闭(?:时间)?\s*[:：]?\s*(?:(\d{4})-(\d{1,2})-(\d{1,2})|(\d{1,2})-(\d{1,2}))?\s*(?:(\d{1,2}):(\d{2}))?/.exec(text || "");
+    if (!m || !m[1] && !m[4] && !m[6]) return null;
+    const hh = +(m[6] || 0), mm = +(m[7] || 0);
+    if (m[1]) return new Date(+m[1], +m[2] - 1, +m[3], hh, mm);
+    if (m[4]) return new Date((/* @__PURE__ */ new Date()).getFullYear(), +m[4] - 1, +m[5], hh, mm);
     const d = /* @__PURE__ */ new Date();
-    d.setHours(+m[4], +m[5], 0, 0);
+    d.setHours(hh, mm, 0, 0);
     return d;
   }
   function fmtCloseLocal(d) {
@@ -3682,21 +3685,21 @@ input:disabled, button:disabled { opacity: .6; cursor: not-allowed; } /* PTA \u7
         el: el2,
         title,
         ...classifyDetailed(title, settings3),
-        closeText: (/关闭时间[:：]\s*[\d: -]+/.exec(fullText)?.[0] || "").trim(),
+        closeText: (/关闭(?:时间)?[:：]?\s*(?:(?:\d{4}-)?\d{1,2}-\d{1,2}\s+)?\d{1,2}:\d{2}/.exec(fullText)?.[0] || "").trim(),
         closeAt: parseCloseTime(fullText)
       });
     }
     return items;
   }
   function metaLine(scopeEl) {
-    return [...scopeEl.querySelectorAll(".text-xs")].find((n) => /关闭时间/.test(n.textContent) && n.querySelector(".flex"));
+    return [...scopeEl.querySelectorAll(".text-xs")].find((n) => /关闭/.test(n.textContent) && n.querySelector(".flex"));
   }
   function updateCountdown(scopeEl, it, s) {
     const line = metaLine(scopeEl);
     if (!line) return;
     const target = line.querySelector(".flex .flex") || line.querySelector(".flex");
     let c = scopeEl.querySelector(".bps-countdown");
-    const native = /距离关闭/.test(scopeEl.textContent || "");
+    const native = /距离关闭|[（(]\d+[^（）()]*后[）)]/.test(scopeEl.textContent || "");
     const cd = s.countdown && it.closeAt && !native ? fmtCountdown(it.closeAt) : null;
     if (!cd) {
       c?.remove();
@@ -3936,7 +3939,7 @@ input:disabled, button:disabled { opacity: .6; cursor: not-allowed; } /* PTA \u7
   }
   function buildApiCard(ai) {
     const a = document.createElement("a");
-    a.href = `/problem-sets/${ai.id}/overview`;
+    a.href = `/problem-sets/${ai.id}/exam`;
     a.className = "flex py-3 px-4 items-center space-x-2 rounded-lg bg-bg-base shadow-sm hover:shadow-md transition-shadow hover:no-underline";
     a.innerHTML = `
       <svg aria-hidden="true" viewBox="0 0 24 24" style="width:34px;height:34px;color:#adb5bd;flex:none"><rect x="2" y="4" width="20" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 21h8M12 17v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>

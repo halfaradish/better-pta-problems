@@ -2,13 +2,19 @@
 
 export function pad(n) { return String(n).padStart(2, '0'); }
 
-// "关闭时间: 12:22"（当天）或 "关闭时间: 2026-10-17 23:59"
+// PTA 列表卡片的关闭时间有两种写法：
+//   旧："关闭时间: 2026-10-17 23:59" / "关闭时间: 12:22"
+//   新（2026-12 改版）："关闭 23:59" / "关闭 12-20 23:59" / "关闭 2027-03-01 23:59"
+//     （同一行前面还带「开放 MM-DD HH:MM」，后面带「（1天23时后）」相对倒计时）
+// MM-DD 省略年份按当前年算（PTA 跨年时才显示完整年份）。
 export function parseCloseTime(text) {
-  const m = /关闭时间[:：]\s*(?:(\d{4})-(\d{1,2})-(\d{1,2}))?\s*(?:(\d{1,2}):(\d{2}))?/.exec(text || '');
-  if (!m || (!m[1] && !m[4])) return null;
-  if (m[1]) return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0));
+  const m = /关闭(?:时间)?\s*[:：]?\s*(?:(\d{4})-(\d{1,2})-(\d{1,2})|(\d{1,2})-(\d{1,2}))?\s*(?:(\d{1,2}):(\d{2}))?/.exec(text || '');
+  if (!m || (!m[1] && !m[4] && !m[6])) return null;
+  const hh = +(m[6] || 0), mm = +(m[7] || 0);
+  if (m[1]) return new Date(+m[1], +m[2] - 1, +m[3], hh, mm);
+  if (m[4]) return new Date(new Date().getFullYear(), +m[4] - 1, +m[5], hh, mm);
   const d = new Date();
-  d.setHours(+m[4], +m[5], 0, 0);
+  d.setHours(hh, mm, 0, 0);
   return d;
 }
 

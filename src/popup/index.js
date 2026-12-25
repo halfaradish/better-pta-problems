@@ -6,12 +6,15 @@ import {
   loadSettings, migrate, sanitizeSettings, saveSettings, unwrapExport,
 } from '../shared/settings.js';
 import {
-  FIREFOX_DATA, ext, isFirefox, requestDataConsent, requestHostPermissions, sendMessage,
+  FIREFOX_DATA, ext, isAndroid, isFirefox, requestDataConsent, requestHostPermissions, sendMessage,
 } from '../shared/ext.js';
 import { compareVersions, pickReleaseInfo } from '../shared/update.js';
 import { fmtAgoShort } from '../shared/time.js';
 
 const $ = id => document.getElementById(id);
+// Firefox Android 是整页/抽屉视图：用类放开 body 宽度（CSS 里不能常驻 max-width: 100%，
+// 否则 Chromium 桌面弹窗会按 min-content 量宽缩成一条竖线）
+if (isAndroid()) document.body.classList.add('is-android');
 let stored = { ...DEFAULTS };
 // 无扩展环境（直接打开 popup.html 做设计回归）时优雅降级：用默认值渲染、跳过存储
 const hasChrome = HAS_CHROME_STORAGE;
@@ -115,6 +118,14 @@ async function load() {
   checkNotifyPermission();
   renderEntrySummaries();
   $('autoAnswer').checked = !!stored.autoAnswer;
+  if (isAndroid()) {
+    // 自动答题引擎依赖题目页的桌面结构（侧栏题型锚点、编程编辑器）；移动端可尝试，
+    // 但收集不到题型/编辑器时只能报错。列表增强、进度与提醒不受影响。
+    const row = $('autoAnswer')?.closest('.row');
+    const hint = row?.querySelector('.row-hint');
+    if (hint) hint.textContent = '实验 · 移动端支持有限';
+    if (row) row.title = '自动答题依赖题目页的桌面结构；移动端可尝试，若收集不到题型或编辑器请改用桌面版。列表增强与提醒不受影响。';
+  }
 }
 
 function collect() {

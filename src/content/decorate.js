@@ -23,28 +23,28 @@ export function extractItems(settings) {
     items.push({
       id, el, title,
       ...classifyDetailed(title, settings),
-      closeText: (/关闭时间[:：]\s*[\d: -]+/.exec(fullText)?.[0] || '').trim(),
+      closeText: (/关闭(?:时间)?[:：]?\s*(?:(?:\d{4}-)?\d{1,2}-\d{1,2}\s+)?\d{1,2}:\d{2}/.exec(fullText)?.[0] || '').trim(),
       closeAt: parseCloseTime(fullText),
     });
   }
   return items;
 }
 
-// 副标题行：PTA 结构为 .text-xs > .flex > .flex > "关闭时间:<span>"
+// 副标题行：PTA 结构为 .text-xs 内嵌 .flex（旧版文案「关闭时间:」，2026-12 改版为「开放 … 关闭 …」）
 export function metaLine(scopeEl) {
   return [...scopeEl.querySelectorAll('.text-xs')]
-    .find(n => /关闭时间/.test(n.textContent) && n.querySelector('.flex'));
+    .find(n => /关闭/.test(n.textContent) && n.querySelector('.flex'));
 }
 
-// 卡片自带 PTA 精确倒计时（「距离关闭还有…」）时不再叠加我们的「剩 X 天」：现读卡片
-// DOM 判断（PTA 的倒计时可能晚于我们注入才出现，下一轮刷新靠这里自愈；统一化后的
-// 条目也不再携带提取期的标记）
+// 卡片自带 PTA 精确倒计时（旧版「距离关闭还有…」，2026-12 改版为「（23时13分后）」）
+// 时不再叠加我们的「剩 X 天」：现读卡片 DOM 判断（PTA 的倒计时可能晚于我们注入才出现，
+// 下一轮刷新靠这里自愈；统一化后的条目也不再携带提取期的标记）
 export function updateCountdown(scopeEl, it, s) {
   const line = metaLine(scopeEl);
   if (!line) return;
   const target = line.querySelector('.flex .flex') || line.querySelector('.flex');
   let c = scopeEl.querySelector('.bps-countdown');
-  const native = /距离关闭/.test(scopeEl.textContent || '');
+  const native = /距离关闭|[（(]\d+[^（）()]*后[）)]/.test(scopeEl.textContent || '');
   const cd = s.countdown && it.closeAt && !native ? fmtCountdown(it.closeAt) : null;
   if (!cd) { c?.remove(); return; }
   if (!c) {
